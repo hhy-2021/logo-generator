@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logo 字标生成器</title>
+<link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
+<style>
+  @import url('https://fonts.googleapis.cn/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f7f8;
+    --border: #e5e5e5;
+    --text: #1a1a1a;
+    --text-secondary: #737373;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --radius: 8px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .layout {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px;
+  }
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  .panel { display: flex; flex-direction: column; gap: 20px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .row > * { flex: 1; min-width: 0; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .btn:hover { background: var(--surface); }
+  .btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  select, input[type="number"] {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--bg);
+    outline: none;
+  }
+
+  select:focus, input[type="number"]:focus { border-color: var(--accent); }
+
+  input[type="number"] { width: 72px; text-align: center; }
+
+  input[type="color"] {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+    cursor: pointer;
+    background: var(--bg);
+  }
+
+  .color-mode-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 3px;
+  }
+
+  .color-mode-tabs .btn {
+    border: none;
+    flex: 1;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .color-mode-tabs .btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(37,99,235,.25);
+    font-weight: 600;
+  }
+
+  .gradient-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .emoji-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .emoji-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+    transition: all .12s;
+  }
+
+  .emoji-btn:hover {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .preview-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 48px;
+  }
+
+  .canvas-wrap {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06);
+    /* checkerboard for transparency */
+    background-image:
+      linear-gradient(45deg, #e8e8e8 25%, transparent 25%),
+      linear-gradient(-45deg, #e8e8e8 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e8e8e8 75%),
+      linear-gradient(-45deg, transparent 75%, #e8e8e8 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+  }
+
+  .canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .size-presets {
+    display: flex;
+    gap: 6px;
+  }
+
+  .size-presets .btn { font-size: 12px; padding: 4px 10px; }
+
+  .font-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,.85);
+    z-index: 1;
+    transition: opacity .3s;
+  }
+
+  .font-loading.hidden { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <header>
+    <h1>Logo 字标生成器</h1>
+    <p>输入文字，实时生成方形字标，一键下载 PNG</p>
+  </header>
+
+  <div class="main">
+    <!-- Left: Controls -->
+    <div class="panel">
+      <div class="field">
+        <label>文字内容</label>
+        <textarea id="textInput" placeholder="输入文字、字母或 emoji…">A</textarea>
+      </div>
+
+      <div class="field">
+        <label style="cursor:pointer; display:flex; align-items:center; gap:6px" onclick="toggleEmoji()">
+          快捷 Emoji <span id="emojiToggle" style="font-size:11px; font-weight:400; text-transform:none; letter-spacing:0">展开 ▾</span>
+        </label>
+        <div class="emoji-grid" id="emojiGrid" style="max-height:42px; overflow:hidden; transition:max-height .2s"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>字体</label>
+        <select id="fontSelect">
+          <option value="Inter">Inter（推荐）</option>
+          <option value="Noto Sans SC">Noto Sans SC（思源黑体）</option>
+          <option value="Noto Serif SC">Noto Serif SC（思源宋体）</option>
+          <option value="ZCOOL KuaiLe">ZCOOL KuaiLe（站酷快乐体）</option>
+          <option value="ZCOOL XiaoWei">ZCOOL XiaoWei（站酷小薇）</option>
+          <option value="Ma Shan Zheng">Ma Shan Zheng（马善政楷体）</option>
+          <option value="Liu Jian Mao Cao">Liu Jian Mao Cao（刘建毛草）</option>
+          <option value="system-ui">系统默认</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>字号</label>
+          <div class="row" style="gap:6px">
+            <input type="number" id="fontSize" value="120" min="12" max="800" step="1">
+            <div class="size-presets">
+              <button class="btn" onclick="setSize(60)">S</button>
+              <button class="btn" onclick="setSize(120)">M</button>
+              <button class="btn" onclick="setSize(200)">L</button>
+              <button class="btn" onclick="setSize(320)">XL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>样式</label>
+          <div class="row" style="gap:6px">
+            <button class="btn" id="btnBold" onclick="toggle('bold')">𝐁 加粗</button>
+            <button class="btn" id="btnItalic" onclick="toggle('italic')">𝐼 斜体</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>字间距</label>
+          <input type="number" id="letterSpacing" value="0" min="-20" max="80" step="1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>文字颜色</label>
+        <div class="row" style="gap:8px; flex:0">
+          <input type="color" id="textColor" value="#1a1a1a">
+          <span style="font-size:13px; color:var(--text-secondary)" id="textColorHex">#1a1a1a</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>形状</label>
+        <div class="color-mode-tabs" id="shapeTabs">
+          <button class="btn active" onclick="setShape('square', this)">正方形</button>
+          <button class="btn" onclick="setShape('rounded', this)">圆角矩形</button>
+        </div>
+      </div>
+
+      <div class="field" id="radiusField" style="display:none">
+        <label>圆角大小</label>
+        <div class="row" style="gap:6px; flex:0">
+          <input type="number" id="cornerRadius" value="80" min="0" max="400" step="1">
+          <div class="size-presets">
+            <button class="btn" onclick="setRadius(20)">小</button>
+            <button class="btn" onclick="setRadius(80)">中</button>
+            <button class="btn" onclick="setRadius(180)">大</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field" style="flex-direction:row; align-items:center; gap:16px; flex-wrap:wrap">
+        <label style="margin:0">背景</label>
+        <div class="color-mode-tabs" id="bgModeTabs" style="flex:1; min-width:180px">
+          <button class="btn active" onclick="setBgMode('solid', this)">纯色</button>
+          <button class="btn" onclick="setBgMode('gradient', this)">渐变</button>
+          <button class="btn" onclick="setBgMode('transparent', this)">透明</button>
+        </div>
+      </div>
+
+      <div class="row" id="bgSolidRow">
+        <div class="field">
+          <label>背景颜色</label>
+          <div class="row" style="gap:8px; flex:0">
+            <input type="color" id="bgColor" value="#ffffff">
+            <span style="font-size:13px; color:var(--text-secondary)" id="bgColorHex">#ffffff</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="bgGradientRow" style="display:none">
+        <div class="field">
+          <label>渐变色</label>
+          <div class="row" style="gap:8px; flex:0; align-items:center">
+            <input type="color" id="gradA" value="#667eea">
+            <span style="font-size:13px">→</span>
+            <input type="color" id="gradB" value="#764ba2">
+            <select id="gradDir" style="width:auto">
+              <option value="to bottom">↓</option>
+              <option value="to right">→</option>
+              <option value="to bottom right">↘</option>
+              <option value="radial">◉</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>输出尺寸</label>
+        <div class="row" style="gap:6px; flex:0">
+          <select id="exportSize" style="width:auto">
+            <option value="256">256 × 256</option>
+            <option value="512" selected>512 × 512</option>
+            <option value="1024">1024 × 1024</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Preview -->
+    <div class="preview-area">
+      <div class="section-title">预览</div>
+      <div class="canvas-wrap" style="position:relative">
+        <div class="font-loading" id="fontLoading">字体加载中…</div>
+        <canvas id="preview" width="800" height="800"></canvas>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="downloadPNG()">↓ 下载 PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Google Fonts loader ---
+const fontMap = {
+  'Noto Sans SC': 'Noto+Sans+SC:wght@400;700',
+  'Noto Serif SC': 'Noto+Serif+SC:wght@400;700',
+  'ZCOOL KuaiLe': 'ZCOOL+KuaiLe',
+  'ZCOOL XiaoWei': 'ZCOOL+XiaoWei',
+  'Ma Shan Zheng': 'Ma+Shan+Zheng',
+  'Liu Jian Mao Cao': 'Liu+Jian+Mao+Cao',
+};
+const loadedFonts = new Set();
+function loadFont(name) {
+  if (!fontMap[name] || loadedFonts.has(name)) return;
+  loadedFonts.add(name);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.cn/css2?family=${fontMap[name]}&display=swap`;
+  document.head.appendChild(link);
+}
+
+// --- State ---
+let state = {
+  text: 'A',
+  font: 'Inter',
+  fontSize: 120,
+  bold: false,
+  italic: false,
+  letterSpacing: 0,
+  textColor: '#1a1a1a',
+  bgMode: 'solid',
+  bgColor: '#ffffff',
+  gradA: '#667eea',
+  gradB: '#764ba2',
+  gradDir: 'to bottom',
+  shape: 'square',    // square | rounded
+  cornerRadius: 80,
+};
+
+const emojis = ['😀','😂','🤣','❤️','🔥','⭐','👍','🎉','💯','✨','🚀','💡','🎯','🏆','💎','🌟','🎨','📱','💻','🎮','☕','🍕','🌈','🦄','🐱','🐶','🌸','🍀','⚡','🎵','👋','🙌','💪','🤔','😎','🤩','🥳','😇','🤗','💐','🎸','🏖️','🌙','🔮','🎭','🎪','🍕','🍔','🌮','🍦'];
+
+const $ = id => document.getElementById(id);
+const canvas = $('preview');
+const ctx = canvas.getContext('2d');
+
+// --- Emoji grid ---
+const grid = $('emojiGrid');
+emojis.forEach(e => {
+  const btn = document.createElement('button');
+  btn.className = 'emoji-btn';
+  btn.textContent = e;
+  btn.onclick = () => {
+    $('textInput').value += e;
+    state.text = $('textInput').value;
+    render();
+  };
+  grid.appendChild(btn);
+});
+
+// --- Bindings ---
+$('textInput').addEventListener('input', e => { state.text = e.target.value; render(); });
+$('fontSelect').addEventListener('change', e => { state.font = e.target.value; loadFont(state.font); render(); });
+$('fontSize').addEventListener('input', e => { state.fontSize = +e.target.value; render(); });
+$('letterSpacing').addEventListener('input', e => { state.letterSpacing = +e.target.value; render(); });
+$('textColor').addEventListener('input', e => { state.textColor = e.target.value; $('textColorHex').textContent = e.target.value; render(); });
+$('bgColor').addEventListener('input', e => { state.bgColor = e.target.value; $('bgColorHex').textContent = e.target.value; render(); });
+$('gradA').addEventListener('input', e => { state.gradA = e.target.value; render(); });
+$('gradB').addEventListener('input', e => { state.gradB = e.target.value; render(); });
+$('gradDir').addEventListener('change', e => { state.gradDir = e.target.value; render(); });
+$('cornerRadius').addEventListener('input', e => { state.cornerRadius = +e.target.value; const wrap = document.querySelector('.canvas-wrap'); wrap.style.borderRadius = Math.min(+e.target.value * (360/800), 180) + 'px'; render(); });
+
+function toggle(prop) {
+  state[prop] = !state[prop];
+  $('btn' + prop.charAt(0).toUpperCase() + prop.slice(1)).classList.toggle('active', state[prop]);
+  render();
+}
+
+function setSize(v) {
+  state.fontSize = v;
+  $('fontSize').value = v;
+  render();
+}
+
+function setBg(color) {
+  state.bgColor = color;
+  $('bgColor').value = color;
+  render();
+}
+
+function setBgMode(mode, btn) {
+  state.bgMode = mode;
+  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  $('bgSolidRow').style.display = mode === 'solid' ? '' : 'none';
+  $('bgGradientRow').style.display = mode === 'gradient' ? '' : 'none';
+  render();
+}
+
+function setShape(shape, btn) {
+  state.shape = shape;
+  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  $('radiusField').style.display = shape === 'rounded' ? '' : 'none';
+  // Update preview wrapper border radius
+  const wrap = document.querySelector('.canvas-wrap');
+  wrap.style.borderRadius = shape === 'rounded' ? Math.min(state.cornerRadius * (360/800), 180) + 'px' : '12px';
+  render();
+}
+
+function setRadius(v) {
+  state.cornerRadius = v;
+  $('cornerRadius').value = v;
+  const wrap = document.querySelector('.canvas-wrap');
+  wrap.style.borderRadius = Math.min(v * (360/800), 180) + 'px';
+  render();
+}
+
+let emojiOpen = false;
+function toggleEmoji() {
+  emojiOpen = !emojiOpen;
+  const grid = $('emojiGrid');
+  const label = $('emojiToggle');
+  if (emojiOpen) {
+    grid.style.maxHeight = '400px';
+    label.textContent = '收起 ▴';
+  } else {
+    grid.style.maxHeight = '42px';
+    label.textContent = '展开 ▾';
+  }
+}
+
+// --- Rounded rect helper ---
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// --- Render ---
+function render() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const isRounded = state.shape === 'rounded';
+  const r = isRounded ? state.cornerRadius * (W / 800) : 0;
+
+  // Clip for rounded shape
+  if (isRounded) {
+    ctx.save();
+    roundRect(ctx, 0, 0, W, H, r);
+    ctx.clip();
+  }
+
+  // Background
+  if (state.bgMode === 'transparent') {
+    // leave transparent
+  } else if (state.bgMode === 'solid') {
+    ctx.fillStyle = state.bgColor;
+    if (isRounded) {
+      roundRect(ctx, 0, 0, W, H, r);
+      ctx.fill();
+    } else {
+      ctx.fillRect(0, 0, W, H);
+    }
+  } else {
+    let grad;
+    if (state.gradDir === 'radial') {
+      grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, W*0.7);
+    } else {
+      const dirs = {
+        'to bottom': [0, 0, 0, H],
+        'to right': [0, 0, W, 0],
+        'to bottom right': [0, 0, W, H],
+      };
+      const d = dirs[state.gradDir] || dirs['to bottom'];
+      grad = ctx.createLinearGradient(...d);
+    }
+    grad.addColorStop(0, state.gradA);
+    grad.addColorStop(1, state.gradB);
+    ctx.fillStyle = grad;
+    if (isRounded) {
+      roundRect(ctx, 0, 0, W, H, r);
+      ctx.fill();
+    } else {
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // Text
+  const text = state.text;
+  if (!text.trim()) return;
+
+  let weight = state.bold ? '700' : '400';
+  let style = state.italic ? 'italic ' : '';
+  ctx.font = `${style}${weight} ${state.fontSize}px "${state.font}", sans-serif`;
+  ctx.fillStyle = state.textColor;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Handle multi-line
+  const lines = text.split('\n');
+  const lineH = state.fontSize * 1.3;
+  const totalH = lines.length * lineH;
+  const startY = (H - totalH) / 2 + lineH / 2;
+
+  // Letter spacing via manual rendering
+  if (state.letterSpacing !== 0) {
+    lines.forEach((line, i) => {
+      drawTextWithSpacing(ctx, line, W / 2, startY + i * lineH, state.letterSpacing);
+    });
+  } else {
+    lines.forEach((line, i) => {
+      ctx.fillText(line, W / 2, startY + i * lineH);
+    });
+  }
+
+  if (isRounded) ctx.restore();
+}
+
+function drawTextWithSpacing(ctx, text, cx, cy, spacing) {
+  const chars = [...text];
+  const widths = chars.map(c => ctx.measureText(c).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+  let x = cx - totalW / 2;
+  for (let i = 0; i < chars.length; i++) {
+    ctx.fillText(chars[i], x + widths[i] / 2, cy);
+    x += widths[i] + spacing;
+  }
+}
+
+// --- Download ---
+function downloadPNG() {
+  const size = +$('exportSize').value;
+  const offscreen = document.createElement('canvas');
+  offscreen.width = size;
+  offscreen.height = size;
+  const oc = offscreen.getContext('2d');
+
+  const scale = size / canvas.width;
+  const isRounded = state.shape === 'rounded';
+  const r = isRounded ? state.cornerRadius * scale : 0;
+
+  if (isRounded) {
+    oc.save();
+    roundRect(oc, 0, 0, size, size, r);
+    oc.clip();
+  }
+
+  // Background
+  if (state.bgMode === 'transparent') {
+    // skip
+  } else if (state.bgMode === 'solid') {
+    oc.fillStyle = state.bgColor;
+    if (isRounded) {
+      roundRect(oc, 0, 0, size, size, r);
+      oc.fill();
+    } else {
+      oc.fillRect(0, 0, size, size);
+    }
+  } else {
+    let grad;
+    if (state.gradDir === 'radial') {
+      grad = oc.createRadialGradient(size/2, size/2, 0, size/2, size/2, size*0.7);
+    } else {
+      const dirs = {
+        'to bottom': [0, 0, 0, size],
+        'to right': [0, 0, size, 0],
+        'to bottom right': [0, 0, size, size],
+      };
+      const d = dirs[state.gradDir] || dirs['to bottom'];
+      grad = oc.createLinearGradient(...d);
+    }
+    grad.addColorStop(0, state.gradA);
+    grad.addColorStop(1, state.gradB);
+    oc.fillStyle = grad;
+    if (isRounded) {
+      roundRect(oc, 0, 0, size, size, r);
+      oc.fill();
+    } else {
+      oc.fillRect(0, 0, size, size);
+    }
+  }
+
+  // Text
+  const text = state.text;
+  if (text.trim()) {
+    const scaledFontSize = state.fontSize * scale;
+    let weight = state.bold ? '700' : '400';
+    let style = state.italic ? 'italic ' : '';
+    oc.font = `${style}${weight} ${scaledFontSize}px "${state.font}", sans-serif`;
+    oc.fillStyle = state.textColor;
+    oc.textAlign = 'center';
+    oc.textBaseline = 'middle';
+
+    const lines = text.split('\n');
+    const lineH = scaledFontSize * 1.3;
+    const totalH = lines.length * lineH;
+    const startY = (size - totalH) / 2 + lineH / 2;
+
+    if (state.letterSpacing !== 0) {
+      const scaledSpacing = state.letterSpacing * scale;
+      lines.forEach((line, i) => {
+        drawTextWithSpacing(oc, line, size/2, startY + i * lineH, scaledSpacing);
+      });
+    } else {
+      lines.forEach((line, i) => {
+        oc.fillText(line, size/2, startY + i * lineH);
+      });
+    }
+  }
+
+  if (isRounded) oc.restore();
+
+  const link = document.createElement('a');
+  link.download = `logo-${size}x${size}.png`;
+  link.href = offscreen.toDataURL('image/png');
+  link.click();
+}
+
+// --- Init ---
+loadFont('Noto Sans SC');
+render();
+
+// Font loading indicator
+const fontLoadingEl = $('fontLoading');
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    fontLoadingEl.classList.add('hidden');
+    render(); // re-render with loaded fonts
+  });
+} else {
+  // fallback: hide after 3s
+  setTimeout(() => fontLoadingEl.classList.add('hidden'), 3000);
+}
+</script>
+</body>
+</html>
